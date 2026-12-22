@@ -1,6 +1,6 @@
 # Book Shore — Python Web App
 
-A small Flask application with server-rendered templates and a SQLite database. The repository's current Python entry point defines signup and signin routes and stores account records using Flask-SQLAlchemy.
+A small Flask application with server-rendered templates and a SQLite database. Users can register and submit signin details through the current routes.
 
 ## Stack
 
@@ -8,32 +8,34 @@ A small Flask application with server-rendered templates and a SQLite database. 
 - Flask
 - Flask-SQLAlchemy
 - SQLite
+- Werkzeug password hashing
 - HTML templates and static assets
 
 ## Run locally
 
-1. Clone the repository.
-2. Create and activate a Python virtual environment.
-3. Install the web framework dependencies:
+```bash
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# macOS / Linux
+source .venv/bin/activate
 
-   ```bash
-   python -m pip install Flask Flask-SQLAlchemy
-   ```
+pip install Flask Flask-SQLAlchemy
+python app.py
+```
 
-4. Start the server:
+Open [http://localhost:5000](http://localhost:5000).
 
-   ```bash
-   python app.py
-   ```
+The application creates the local SQLite table on startup. The database file is local runtime data and is excluded from source control.
 
-5. Open [http://localhost:5000](http://localhost:5000).
+## Security improvements
 
-## Important security limitation
+- New signup passwords are stored as Werkzeug password hashes, not plain text.
+- If an existing local database contains legacy plain-text passwords, a successful signin upgrades that account's stored password to a hash.
+- Database files are ignored by Git and the previously tracked signup database has been removed from the current branch.
 
-The current signup implementation stores passwords as plain text and compares them directly during signin. This is not safe for real users or production deployment. Add password hashing (for example, Werkzeug's password-hashing helpers), session-based authentication, CSRF protection and input validation before using this application with real accounts.
+The old database may remain in Git history. If it contained real user accounts, treat their old passwords as exposed and ask affected users to change any reused passwords.
 
-## Screenshots
+## Remaining limitations
 
-![Book Shore web app](https://github.com/PRIYANSHUSINGH2003/Book-shore-website_Python/assets/102310770/c23144d1-eba1-4863-a97b-32e31800367a)
-
-The previous PythonAnywhere demo URL may no longer be active; verify hosting before sharing it.
+This is still a learning/demo application. It does not yet create a persistent authenticated session, and it needs CSRF protection, rate limiting, account recovery and a full authorization review before use with real accounts.
